@@ -31,7 +31,8 @@ def optimiser_plus_proche_voisin(bacs, depart_lat, depart_lng):
     return tournee
 
 def calculer_distance_totale_tournee(tournee, start_lat, start_lng):
-    if not tournee: return 0
+  if not tournee:
+    return 0
     distance = calculer_distance_haversine(start_lat, start_lng, tournee[0]["lat"], tournee[0]["lng"])
     for i in range(len(tournee) - 1):
         distance += calculer_distance_haversine(tournee[i]["lat"], tournee[i]["lng"], tournee[i+1]["lat"], tournee[i+1]["lng"])

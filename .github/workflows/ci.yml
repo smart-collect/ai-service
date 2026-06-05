@@ -1,0 +1,41 @@
+name: AI Service - Continuous Integration
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  quality-assurance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip" # Ajustable en 'poetry' si vous basculez sur Poetry plus tard
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff mypy pytest pytest-asyncio safety httpx fastapi anyio
+
+      - name: Lint check (Ruff)
+        run: ruff check app/
+
+      - name: Type check (Mypy)
+        run: mypy app/ --ignore-missing-imports
+
+      - name: Security scan (Safety)
+        run: safety check
+
+      - name: Run Tests (Pytest)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          APP_ENV: test
+        run: |
+          pytest --cov=app --cov-report=term-missing
